@@ -21,16 +21,14 @@ public static class Froala5ServiceCollectionExtensions
     /// <param name="builder">The Pickstack builder.</param>
     /// <param name="configure">Adjusts the options. <see langword="null"/> keeps the Froala 5 defaults.</param>
     /// <returns>The same builder.</returns>
-    public static PickstackBuilder AddFroala5(this PickstackBuilder builder, Action<FroalaOptions>? configure = null)
+    public static PickstackBuilder AddFroala5(this PickstackBuilder builder, Action<FroalaOptions>? configure = null) => builder.AddFroala(options =>
     {
-        return builder.AddFroala(options =>
-        {
-            options.Name = "Froala 5";
-            options.ScriptUrl = "https://cdn.jsdelivr.net/npm/froala-editor@5.5.0/js/froala_editor.pkgd.min.js";
-            options.FallbackUrl = LocalScriptUrl;
-            options.StyleUrl = "https://cdn.jsdelivr.net/npm/froala-editor@5.5.0/css/froala_editor.pkgd.min.css";
-            options.FallbackStyleUrl = LocalStyleUrl;
-            configure?.Invoke(options);
-        });
-    }
+        options.Name = "Froala 5";
+        options.ScriptUrl = "https://cdn.jsdelivr.net/npm/froala-editor@5.5.0/js/froala_editor.pkgd.min.js";
+        options.FallbackUrl = LocalScriptUrl;
+        options.StyleUrl = "https://cdn.jsdelivr.net/npm/froala-editor@5.5.0/css/froala_editor.pkgd.min.css";
+        options.FallbackStyleUrl = LocalStyleUrl;
+        options.LanguageUrlFormat = "https://cdn.jsdelivr.net/npm/froala-editor@5.5.0/js/languages/{0}.js";
+        configure?.Invoke(options);
+    });
 }

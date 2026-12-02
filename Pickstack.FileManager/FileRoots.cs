@@ -23,12 +23,9 @@ public static class FileRoots
         }
 
         string[] segments = value.Replace('\\', '/').Split('/', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        if (segments.Length == 0 || segments.Any(IsUnsafe))
-        {
-            throw new InvalidOperationException($"'{value}' is not a valid file root.");
-        }
-
-        return string.Join('/', segments);
+        return segments.Length == 0 || segments.Any(IsUnsafe)
+            ? throw new InvalidOperationException($"'{value}' is not a valid file root.")
+            : string.Join('/', segments);
     }
 
     /// <summary>Encodes a normalized root as unpadded base64, with <c>+</c> and <c>/</c> replaced so the token can sit in a URL path.</summary>
@@ -57,7 +54,7 @@ public static class FileRoots
         ArgumentException.ThrowIfNullOrWhiteSpace(token);
 
         string padded = token.Replace('-', '+').Replace('_', '/');
-        padded = padded.PadRight(padded.Length + (4 - padded.Length % 4) % 4, '=');
+        padded = padded.PadRight(padded.Length + ((4 - (padded.Length % 4)) % 4), '=');
         return Normalize(Encoding.UTF8.GetString(Convert.FromBase64String(padded)))
             ?? throw new InvalidOperationException("The file root token is empty.");
     }

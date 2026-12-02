@@ -16,6 +16,8 @@
             return loadScript(config.fallbackUrl);
         })
     ]).then(function () {
+        return loadLanguage();
+    }).then(function () {
         window.Pickstack.editors.use({
             init: function (element, options) {
                 if (!window.FroalaEditor) {
@@ -93,6 +95,20 @@
                 reject(new Error(url));
             };
             document.head.appendChild(link);
+        });
+    }
+
+    // A missing language file leaves Froala in English.
+    function loadLanguage() {
+        if (!config.language || !config.languageUrl || (config.init && config.init.language)) {
+            return Promise.resolve();
+        }
+
+        return loadScript(config.languageUrl).then(function () {
+            config.init = config.init || {};
+            config.init.language = config.language;
+        }, function () {
+            return undefined;
         });
     }
 

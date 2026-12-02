@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using Microsoft.Extensions.Options;
 using Pickstack.Abstractions;
@@ -32,14 +33,34 @@ public sealed class TinyMceEditor : IRichTextEditor, IPickstackAssetSource
     /// <returns>An empty list.</returns>
     public IReadOnlyList<ClientAsset> GetClientAssets() => [];
 
-    /// <summary>JSON for the provider script: the script address, the fallback address, and the init object.</summary>
+    /// <summary>
+    /// JSON for the provider script: the script address, the fallback address, the init object,
+    /// and the language file for the current UI culture when this TinyMCE version has one.
+    /// </summary>
     /// <returns>The JSON.</returns>
-    public string GetProviderConfiguration() => JsonSerializer.Serialize(new
+    public string GetProviderConfiguration()
     {
-        scriptUrl = _options.ScriptUrl,
-        fallbackUrl = _options.FallbackUrl,
-        init = _options.CreateInit()
-    });
+        var init = _options.CreateInit();
+        string? language = null;
+        string? languageUrl = null;
+        if (!init.ContainsKey("language"))
+        {
+            language = TinyMceLanguages.Code(PickstackCulture.Tag);
+            if (language is not null && !string.IsNullOrWhiteSpace(_options.LanguageUrlFormat))
+            {
+                languageUrl = string.Format(CultureInfo.InvariantCulture, _options.LanguageUrlFormat, language);
+            }
+        }
+
+        return JsonSerializer.Serialize(new
+        {
+            scriptUrl = _options.ScriptUrl,
+            fallbackUrl = _options.FallbackUrl,
+            language,
+            languageUrl,
+            init
+        });
+    }
 
     /// <summary>The embedded <c>tinymce.js</c> provider script.</summary>
     /// <returns>The asset.</returns>

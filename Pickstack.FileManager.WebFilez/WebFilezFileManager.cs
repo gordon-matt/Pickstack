@@ -29,11 +29,15 @@ public sealed class WebFilezFileManager : IFileManager, IPickstackAssetSource
     /// <returns>An empty list.</returns>
     public IReadOnlyList<ClientAsset> GetClientAssets() => [];
 
-    /// <summary>JSON for the provider script. It contains the browser page address.</summary>
+    /// <summary>
+    /// JSON for the provider script. It contains the browser page address and the UI culture,
+    /// or the language pinned on the options when that is set.
+    /// </summary>
     /// <returns>The JSON.</returns>
     public string GetProviderConfiguration() => JsonSerializer.Serialize(new
     {
-        browserUrl = WebFilezRoutes.BrowserPath
+        browserUrl = WebFilezRoutes.BrowserPath,
+        culture = PickstackCulture.Choose(_options.Language)
     });
 
     /// <summary>The embedded <c>webfilez.js</c> provider script.</summary>

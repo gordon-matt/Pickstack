@@ -16,6 +16,13 @@ public sealed class TinyMceOptions
     /// <summary>URL of the copy shipped in the version package. Used when <see cref="ScriptUrl"/> fails to load.</summary>
     public string? FallbackUrl { get; set; }
 
+    /// <summary>
+    /// Address of a TinyMCE language file, with <c>{0}</c> replaced by the TinyMCE language code.
+    /// Empty leaves the editor in English. A file that fails to load also leaves it in English.
+    /// A <c>language</c> value passed through <see cref="Set"/> is left as the host wrote it.
+    /// </summary>
+    public string? LanguageUrlFormat { get; set; }
+
     /// <summary>Editor height in pixels. The default is 420. A field can override it.</summary>
     public int Height { get; set; } = 420;
 
@@ -258,14 +265,7 @@ public sealed class TinyMceOptions
 
         init["menubar"] = Menubar;
         init["plugins"] = string.Join(' ', Plugins);
-        if (Toolbars is { Count: > 0 } toolbars)
-        {
-            init["toolbar"] = toolbars;
-        }
-        else
-        {
-            init["toolbar"] = Toolbar;
-        }
+        init["toolbar"] = Toolbars is { Count: > 0 } toolbars ? toolbars : Toolbar;
         init["relative_urls"] = RelativeUrls;
         init["remove_script_host"] = RemoveScriptHost;
         init["convert_urls"] = ConvertUrls;

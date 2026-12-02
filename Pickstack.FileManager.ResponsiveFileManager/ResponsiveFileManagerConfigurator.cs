@@ -34,11 +34,8 @@ internal sealed class ResponsiveFileManagerConfigurator : IConfigureOptions<glob
     {
         string relative = requestPath.Trim('/');
         string[] segments = relative.Split('/', StringSplitOptions.RemoveEmptyEntries);
-        if (segments.Length == 0 || segments.Any(FileRoots.IsUnsafe))
-        {
-            throw new InvalidOperationException($"'{requestPath}' is not a valid Responsive File Manager folder.");
-        }
-
-        return "../" + string.Join('/', segments) + "/";
+        return segments.Length == 0 || segments.Any(FileRoots.IsUnsafe)
+            ? throw new InvalidOperationException($"'{requestPath}' is not a valid Responsive File Manager folder.")
+            : "../" + string.Join('/', segments) + "/";
     }
 }

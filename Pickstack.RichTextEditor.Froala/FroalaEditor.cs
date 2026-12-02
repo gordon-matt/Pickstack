@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using Microsoft.Extensions.Options;
 using Pickstack.Abstractions;
@@ -32,16 +33,36 @@ public sealed class FroalaEditor : IRichTextEditor, IPickstackAssetSource
     /// <returns>An empty list.</returns>
     public IReadOnlyList<ClientAsset> GetClientAssets() => [];
 
-    /// <summary>JSON for the provider script: the script and stylesheet addresses, their fallbacks, and the init object.</summary>
+    /// <summary>
+    /// JSON for the provider script: the script and stylesheet addresses, their fallbacks, the init object,
+    /// and the language file for the current UI culture when Froala has one.
+    /// </summary>
     /// <returns>The JSON.</returns>
-    public string GetProviderConfiguration() => JsonSerializer.Serialize(new
+    public string GetProviderConfiguration()
     {
-        scriptUrl = _options.ScriptUrl,
-        fallbackUrl = _options.FallbackUrl,
-        styleUrl = _options.StyleUrl,
-        fallbackStyleUrl = _options.FallbackStyleUrl,
-        init = _options.CreateInit()
-    });
+        var init = _options.CreateInit();
+        string? language = null;
+        string? languageUrl = null;
+        if (!init.ContainsKey("language"))
+        {
+            language = FroalaLanguages.Code(PickstackCulture.Tag);
+            if (language is not null && !string.IsNullOrWhiteSpace(_options.LanguageUrlFormat))
+            {
+                languageUrl = string.Format(CultureInfo.InvariantCulture, _options.LanguageUrlFormat, language);
+            }
+        }
+
+        return JsonSerializer.Serialize(new
+        {
+            scriptUrl = _options.ScriptUrl,
+            fallbackUrl = _options.FallbackUrl,
+            styleUrl = _options.StyleUrl,
+            fallbackStyleUrl = _options.FallbackStyleUrl,
+            language,
+            languageUrl,
+            init
+        });
+    }
 
     /// <summary>The embedded <c>froala.js</c> provider script.</summary>
     /// <returns>The asset.</returns>

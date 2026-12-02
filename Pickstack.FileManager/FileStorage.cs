@@ -65,12 +65,9 @@ public sealed class FileStorage : IFileStorage
         string full = Path.GetFullPath(Path.Combine(PhysicalPath, relative.Replace('/', Path.DirectorySeparatorChar)));
         string storage = Path.GetFullPath(PhysicalPath);
         string prefix = storage.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
-        if (!full.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
-        {
-            throw new InvalidOperationException("The file root must stay inside the upload folder.");
-        }
-
-        return full;
+        return !full.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)
+            ? throw new InvalidOperationException("The file root must stay inside the upload folder.")
+            : full;
     }
 
     /// <inheritdoc/>
@@ -84,12 +81,9 @@ public sealed class FileStorage : IFileStorage
     {
         string path = string.IsNullOrWhiteSpace(value) ? fallback : value;
         string[] segments = path.Replace('\\', '/').Split('/', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        if (segments.Length == 0 || segments.Any(FileRoots.IsUnsafe))
-        {
-            throw new InvalidOperationException($"'{value}' must be a folder path under wwwroot.");
-        }
-
-        return Path.Combine(segments);
+        return segments.Length == 0 || segments.Any(FileRoots.IsUnsafe)
+            ? throw new InvalidOperationException($"'{value}' must be a folder path under wwwroot.")
+            : Path.Combine(segments);
     }
 
     private static bool Contains(string parent, string child)

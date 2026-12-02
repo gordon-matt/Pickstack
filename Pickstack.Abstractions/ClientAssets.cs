@@ -107,9 +107,11 @@ public static class ClientAssets
                 case "style":
                     builder.Append("<link rel=\"stylesheet\" href=\"").Append(Encode(include.Url ?? "")).Append("\" />");
                     break;
+
                 case "script":
                     AppendScript(builder, include.Url ?? "");
                     break;
+
                 case "json":
                     builder.Append("<script type=\"application/json\" id=\"").Append(Encode(include.Id ?? "")).Append("\">");
                     builder.Append(include.Content);

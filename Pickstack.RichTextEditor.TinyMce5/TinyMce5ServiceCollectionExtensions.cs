@@ -18,15 +18,13 @@ public static class TinyMce5ServiceCollectionExtensions
     /// <param name="builder">The Pickstack builder.</param>
     /// <param name="configure">Adjusts the options. <see langword="null"/> keeps the TinyMCE 5 defaults.</param>
     /// <returns>The same builder.</returns>
-    public static PickstackBuilder AddTinyMce5(this PickstackBuilder builder, Action<TinyMceOptions>? configure = null)
+    public static PickstackBuilder AddTinyMce5(this PickstackBuilder builder, Action<TinyMceOptions>? configure = null) => builder.AddTinyMce(options =>
     {
-        return builder.AddTinyMce(options =>
-        {
-            options.Name = "TinyMCE 5";
-            options.ScriptUrl = "https://cdn.jsdelivr.net/npm/tinymce@5.10.9/tinymce.min.js";
-            options.FallbackUrl = LocalScriptUrl;
-            options.IncludeLicense = false;
-            configure?.Invoke(options);
-        });
-    }
+        options.Name = "TinyMCE 5";
+        options.ScriptUrl = "https://cdn.jsdelivr.net/npm/tinymce@5.10.9/tinymce.min.js";
+        options.FallbackUrl = LocalScriptUrl;
+        options.LanguageUrlFormat = "https://cdn.jsdelivr.net/npm/tinymce-i18n@25.11.17/langs5/{0}.js";
+        options.IncludeLicense = false;
+        configure?.Invoke(options);
+    });
 }

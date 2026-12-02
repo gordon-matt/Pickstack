@@ -18,15 +18,13 @@ public static class TinyMce7ServiceCollectionExtensions
     /// <param name="builder">The Pickstack builder.</param>
     /// <param name="configure">Adjusts the options. <see langword="null"/> keeps the TinyMCE 7 defaults.</param>
     /// <returns>The same builder.</returns>
-    public static PickstackBuilder AddTinyMce7(this PickstackBuilder builder, Action<TinyMceOptions>? configure = null)
+    public static PickstackBuilder AddTinyMce7(this PickstackBuilder builder, Action<TinyMceOptions>? configure = null) => builder.AddTinyMce(options =>
     {
-        return builder.AddTinyMce(options =>
-        {
-            options.Name = "TinyMCE 7";
-            options.ScriptUrl = "https://cdn.jsdelivr.net/npm/tinymce@7.9.0/tinymce.min.js";
-            options.FallbackUrl = LocalScriptUrl;
-            options.IncludeLicense = true;
-            configure?.Invoke(options);
-        });
-    }
+        options.Name = "TinyMCE 7";
+        options.ScriptUrl = "https://cdn.jsdelivr.net/npm/tinymce@7.9.0/tinymce.min.js";
+        options.FallbackUrl = LocalScriptUrl;
+        options.LanguageUrlFormat = "https://cdn.jsdelivr.net/npm/tinymce-i18n@25.11.17/langs7/{0}.js";
+        options.IncludeLicense = true;
+        configure?.Invoke(options);
+    });
 }

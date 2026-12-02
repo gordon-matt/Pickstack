@@ -21,6 +21,17 @@
     <Project Path="Pickstack.RichTextEditor.TinyMce8/Pickstack.RichTextEditor.TinyMce8.csproj" />
     <Project Path="Pickstack.RichTextEditor/Pickstack.RichTextEditor.csproj" />
   </Folder>
+  <Folder Name="/_Solution Items/">
+    <File Path=".cursorignore" />
+    <File Path=".cursorindexingignore" />
+    <File Path=".editorconfig" />
+    <File Path=".gitignore" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="LICENSE.txt" />
+    <File Path="NuGet-Push.ps1" />
+    <File Path="README.md" />
+  </Folder>
   <Project Path="Pickstack.Abstractions/Pickstack.Abstractions.csproj" />
   <Project Path="Pickstack.Demo/Pickstack.Demo.csproj" />
   <Project Path="Pickstack/Pickstack.csproj" />

@@ -22,6 +22,13 @@ public sealed class FroalaOptions
     /// <summary>URL of the stylesheet shipped in the version package. Used when <see cref="StyleUrl"/> fails to load.</summary>
     public string? FallbackStyleUrl { get; set; }
 
+    /// <summary>
+    /// Address of a Froala language file, with <c>{0}</c> replaced by the Froala language name.
+    /// Empty leaves the editor in English. A file that fails to load also leaves it in English.
+    /// A <c>language</c> value passed through <see cref="Set"/> is left as the host wrote it.
+    /// </summary>
+    public string? LanguageUrlFormat { get; set; }
+
     /// <summary>Editor height in pixels. The default is 420. A field can override it.</summary>
     public int Height { get; set; } = 420;
 

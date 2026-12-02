@@ -1,5 +1,5 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="@System.Globalization.CultureInfo.CurrentUICulture.Name">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -34,6 +34,25 @@
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
                         </li>
                     </ul>
+                    <form class="d-flex" method="get" asp-controller="Home" asp-action="Culture">
+                        <label class="visually-hidden" for="demo-culture">Language</label>
+                        <select id="demo-culture" name="culture" class="form-select form-select-sm" onchange="this.form.submit()">
+                            @foreach (string culture in DemoCultures.All)
+                            {
+                                var info = System.Globalization.CultureInfo.GetCultureInfo(culture);
+                                bool current = string.Equals(info.Name, System.Globalization.CultureInfo.CurrentUICulture.Name, StringComparison.OrdinalIgnoreCase);
+                                if (current)
+                                {
+                                    <option value="@culture" selected>@info.NativeName</option>
+                                }
+                                else
+                                {
+                                    <option value="@culture">@info.NativeName</option>
+                                }
+                            }
+                        </select>
+                        <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
+                    </form>
                 </div>
             </div>
         </nav>

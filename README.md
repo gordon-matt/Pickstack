@@ -118,6 +118,8 @@ Each `Add` method accepts a fluent options object for that product. These settin
 
 Same-origin file URLs are stored as root-relative paths, such as `/media/42/7/photo.png`. TinyMCE keeps that form by removing the script host.
 
+The page's UI culture is passed to the file manager and the editor. Set it with ASP.NET Core request localization. A language pinned on an adapter, such as Responsive File Manager's `WithLanguage`, wins over that culture. TinyMCE, Froala, CKEditor, elFinder, and Responsive File Manager receive the language code their own files use. A culture those files do not include stays in English. WebFilez receives the IETF tag and locks that browser to it.
+
 ```csharp
 builder.Services.AddPickstack(builder.Configuration)
     .AddElFinder(files => files
@@ -154,9 +156,10 @@ Responsive File Manager's dialog options are fluent too. `Server` configures the
 
 ```csharp
 .AddResponsiveFileManager(files => files
-    .WithLanguage("en_EN")
     .Server(server => server.MaxSizeUpload = 16));
 ```
+
+`WithLanguage("fr_FR")` pins the dialog to one language. Leave it unset and the dialog follows the UI culture when the package has that language file.
 
 Call `.UseHostSession()` when the host already calls `UseSession()`, as Mantle does. Pickstack then leaves that session in place.
 

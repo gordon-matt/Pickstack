@@ -36,7 +36,8 @@ public sealed class ElFinderFileManager : IFileManager, IPickstackAssetSource
     ];
 
     /// <summary>
-    /// JSON for the provider script: the connector address, client directory, toolbar, disabled commands, and the dialog flags.
+    /// JSON for the provider script: the connector address, client directory, toolbar, disabled commands, dialog flags,
+    /// and the language file name for the current UI culture when this elFinder copy has one.
     /// A <see cref="ElFinderOptions.BaseUrl"/> without a trailing slash is given one.
     /// </summary>
     /// <returns>The JSON.</returns>
@@ -52,7 +53,8 @@ public sealed class ElFinderFileManager : IFileManager, IPickstackAssetSource
             minimumHeight = _options.MinimumHeight,
             rememberLastDir = _options.RememberLastDir,
             resizable = _options.Resizable,
-            useBrowserHistory = _options.UseBrowserHistory
+            useBrowserHistory = _options.UseBrowserHistory,
+            lang = ElFinderLanguages.Code(PickstackCulture.Tag)
         });
     }
 

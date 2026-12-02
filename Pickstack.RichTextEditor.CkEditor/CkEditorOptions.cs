@@ -1,3 +1,5 @@
+using Pickstack.Abstractions;
+
 namespace Pickstack.RichTextEditor.CkEditor;
 
 /// <summary>
@@ -194,6 +196,16 @@ public sealed class CkEditorOptions
         if (ExtraPlugins.Count > 0)
         {
             config["extraPlugins"] = string.Join(',', ExtraPlugins);
+        }
+
+        // CKEditor loads lang/{code}.js beside ckeditor.js. A host-supplied language is left alone.
+        if (!config.ContainsKey("language"))
+        {
+            string? language = CkEditorLanguages.Code(PickstackCulture.Tag);
+            if (language is not null)
+            {
+                config["language"] = language;
+            }
         }
 
         return config;

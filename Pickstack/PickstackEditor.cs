@@ -70,10 +70,7 @@ public sealed class PickstackEditor : ComponentBase, IAsyncDisposable
     public IJSRuntime Js { get; set; } = default!;
 
     /// <inheritdoc/>
-    protected override void OnInitialized()
-    {
-        _initialValue = Value ?? string.Empty;
-    }
+    protected override void OnInitialized() => _initialValue = Value ?? string.Empty;
 
     /// <inheritdoc/>
     protected override void BuildRenderTree(RenderTreeBuilder builder)

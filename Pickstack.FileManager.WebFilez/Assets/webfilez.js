@@ -61,6 +61,10 @@
                 params.set("root", options.root);
             }
 
+            if (config.culture) {
+                params.set("lang", config.culture);
+            }
+
             // The file manager runs in its own document, so it cannot see the host's theme on its own.
             var theme = document.documentElement.getAttribute("data-theme");
             if (theme === "dark" || theme === "light") {

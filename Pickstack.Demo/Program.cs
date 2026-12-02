@@ -1,5 +1,7 @@
+using System.Globalization;
+using Microsoft.AspNetCore.Localization;
 using Pickstack;
-using WebFilez.Plugins.Video;
+using Pickstack.Demo;
 using Pickstack.FileManager.elFinder;
 using Pickstack.FileManager.ResponsiveFileManager;
 using Pickstack.FileManager.WebFilez;
@@ -11,10 +13,19 @@ using Pickstack.RichTextEditor.TinyMce5;
 using Pickstack.RichTextEditor.TinyMce6;
 using Pickstack.RichTextEditor.TinyMce7;
 using Pickstack.RichTextEditor.TinyMce8;
+using WebFilez.Plugins.Video;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
+builder.Services.Configure<RequestLocalizationOptions>(options =>
+{
+    var cultures = DemoCultures.All.Select(name => new CultureInfo(name)).ToList();
+    options.DefaultRequestCulture = new RequestCulture("en");
+    options.SupportedCultures = cultures;
+    options.SupportedUICultures = cultures;
+    options.RequestCultureProviders = [new CookieRequestCultureProvider()];
+});
 
 var stack = builder.Configuration.GetSection("Pickstack");
 var pickstack = builder.Services.AddPickstack(builder.Configuration);
@@ -23,7 +34,6 @@ pickstack = stack["FileManager"] switch
 {
     ResponsiveFileManagerAdapter.Key => pickstack
         .AddResponsiveFileManager(fileManager => fileManager
-            .WithLanguage("en_EN")
             .Server(server => server.MaxSizeUpload = 16)),
 
     WebFilezFileManager.Key => pickstack
@@ -39,9 +49,12 @@ pickstack = stack["FileManager"] switch
         $"Unknown Pickstack file manager '{name}'. Use '{ElFinderFileManager.Key}', '{ResponsiveFileManagerAdapter.Key}', or '{WebFilezFileManager.Key}'.")
 };
 
-static void tinymce(TinyMceOptions editor) => editor
+static void tinymce(TinyMceOptions editor)
+{
+    editor
     .AddPlugins("codesample", "charmap")
     .WithToolbar("undo redo | bold italic underline | alignleft aligncenter alignright | bullist numlist | link image media charmap codesample | code");
+}
 
 pickstack = stack["RichTextEditor"] switch
 {
@@ -75,6 +88,7 @@ else
 }
 
 app.UseStaticFiles();
+app.UseRequestLocalization();
 app.UsePickstack();
 app.UseRouting();
 app.UseAuthorization();

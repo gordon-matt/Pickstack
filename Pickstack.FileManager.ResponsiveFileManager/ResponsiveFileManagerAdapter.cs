@@ -115,14 +115,19 @@ public sealed class ResponsiveFileManagerAdapter : IFileManager, IPickstackAsset
     /// <returns>An empty list.</returns>
     public IReadOnlyList<ClientAsset> GetClientAssets() => [];
 
-    /// <summary>JSON for the provider script: the dialog address, relative URLs, cross-domain, and language.</summary>
+    /// <summary>
+    /// JSON for the provider script: the dialog address, relative URLs, cross-domain, and language.
+    /// A language set on the options wins. Otherwise the current UI culture is used when the package has that file.
+    /// </summary>
     /// <returns>The JSON.</returns>
     public string GetProviderConfiguration() => JsonSerializer.Serialize(new
     {
         dialogUrl = _options.DialogUrl,
         relativeUrls = _options.RelativeUrls,
         crossDomain = _options.CrossDomain,
-        language = _options.Language
+        language = string.IsNullOrWhiteSpace(_options.Language)
+            ? ResponsiveFileManagerLanguages.Code(PickstackCulture.Tag)
+            : _options.Language
     });
 
     /// <summary>The embedded <c>responsive-file-manager.js</c> provider script.</summary>

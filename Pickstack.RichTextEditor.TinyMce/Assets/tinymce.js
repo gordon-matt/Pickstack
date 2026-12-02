@@ -15,6 +15,10 @@
 
         return loadScript(config.fallbackUrl);
     }).then(function (loadedUrl) {
+        return loadLanguage().then(function () {
+            return loadedUrl;
+        });
+    }).then(function (loadedUrl) {
         // Absolute, and not the page's <base href>. A host mounted at /admin/email/ would otherwise
         // send themes, plugins and skins to /admin/email/themes/... where they do not exist.
         var baseUrl = libraryBase(loadedUrl);
@@ -140,6 +144,40 @@
 
         wrap(HTMLScriptElement.prototype, "src");
         wrap(HTMLLinkElement.prototype, "href");
+    }
+
+    // The language file calls tinymce.addI18n, so it has to follow the editor script.
+    // A missing file leaves the editor in English instead of reporting a failed language.
+    function loadLanguage() {
+        if (!config.language || !config.languageUrl || (config.init && config.init.language)) {
+            return Promise.resolve();
+        }
+
+        return loadExtra(config.languageUrl).then(function () {
+            config.init = config.init || {};
+            config.init.language = config.language;
+        }, function () {
+            return undefined;
+        });
+    }
+
+    // Does not set tinyMCEPreInit. The language file must not become TinyMCE's base URL.
+    function loadExtra(url) {
+        return new Promise(function (resolve, reject) {
+            if (!url) {
+                reject(new Error("missing"));
+                return;
+            }
+
+            var script = document.createElement("script");
+            script.src = absoluteUrl(url);
+            script.onload = function () { resolve(); };
+            script.onerror = function () {
+                script.remove();
+                reject(new Error(url));
+            };
+            document.head.appendChild(script);
+        });
     }
 
     function loadScript(url) {

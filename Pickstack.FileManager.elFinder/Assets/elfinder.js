@@ -60,7 +60,19 @@
                 };
             }
 
-            finder = window.jQuery(host).elfinder(elfOptions).elfinder("instance");
+            // A missing language file leaves elFinder in English.
+            if (!config.lang) {
+                openFinder(host, elfOptions);
+                return;
+            }
+
+            loadLanguage(config.baseUrl, config.lang).then(function (loaded) {
+                if (loaded) {
+                    elfOptions.lang = config.lang;
+                }
+
+                openFinder(host, elfOptions);
+            });
         },
         currentFolder: function () {
             if (!finder) {
@@ -79,6 +91,24 @@
             return typeof finder.url === "function" ? finder.url(cwd.hash) || "" : "";
         }
     });
+
+    function openFinder(host, elfOptions) {
+        finder = window.jQuery(host).elfinder(elfOptions).elfinder("instance");
+    }
+
+    function loadLanguage(baseUrl, lang) {
+        var root = baseUrl.charAt(baseUrl.length - 1) === "/" ? baseUrl : baseUrl + "/";
+        return new Promise(function (resolve) {
+            var script = document.createElement("script");
+            script.src = root + "js/i18n/elfinder." + lang + ".js";
+            script.onload = function () { resolve(true); };
+            script.onerror = function () {
+                script.remove();
+                resolve(false);
+            };
+            document.head.appendChild(script);
+        });
+    }
 
     function getCommands(disabled) {
         if (commands) {

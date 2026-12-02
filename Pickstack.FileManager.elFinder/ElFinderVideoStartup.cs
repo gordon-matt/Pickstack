@@ -22,7 +22,7 @@ internal sealed class ElFinderVideoStartup(
     /// <returns>The search, or a completed task when video thumbnails are off.</returns>
     public Task StartAsync(CancellationToken cancellationToken)
     {
-        ElFinderOptions settings = options.Value;
+        var settings = options.Value;
         if (!settings.VideoThumbnails)
         {
             return Task.CompletedTask;

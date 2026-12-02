@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
-using Pickstack.FileManager;
 
 namespace Pickstack.FileManager.WebFilez;
 
@@ -72,9 +71,10 @@ public sealed class WebFilezBrowserController : Controller
     /// <param name="root">The relative folder to open. It is created when it is valid.</param>
     /// <param name="editors"><see langword="true"/> enables the standalone image, document, and spreadsheet editors.</param>
     /// <param name="theme">A theme for this request, or <see langword="null"/> for the configured theme.</param>
+    /// <param name="lang">An IETF language tag for this browser. A blank value uses the pinned language, or leaves the choice to WebFilez.</param>
     /// <returns>The browser view, or 400 when <paramref name="root"/> is not a valid file root.</returns>
     [HttpGet]
-    public IActionResult Index(string? type, bool select, string? root, bool editors, string? theme)
+    public IActionResult Index(string? type, bool select, string? root, bool editors, string? theme, string? lang)
     {
         string? path = null;
         if (!string.IsNullOrWhiteSpace(root))
@@ -97,7 +97,7 @@ public sealed class WebFilezBrowserController : Controller
             RootId = _options.RootId,
             Path = path,
             Theme = ThemeOrDefault(theme),
-            Language = _options.Language,
+            Language = LanguageTag(lang) ?? (string.IsNullOrWhiteSpace(_options.Language) ? null : _options.Language),
             SelectionMode = select && normalized != "folder"
                 ? global::WebFilez.Constants.SelectionModes.Single
                 : global::WebFilez.Constants.SelectionModes.None,
@@ -111,6 +111,19 @@ public sealed class WebFilezBrowserController : Controller
 
     private string ThemeOrDefault(string? theme) =>
         theme is "light" or "dark" or "auto" or "bootstrap" ? theme : _options.Theme;
+
+    private static string? LanguageTag(string? lang)
+    {
+        if (string.IsNullOrWhiteSpace(lang))
+        {
+            return null;
+        }
+
+        string tag = lang.Trim().Replace('_', '-');
+        return tag.Length is >= 2 and <= 16 && tag.All(character => char.IsAsciiLetterOrDigit(character) || character == '-')
+            ? tag
+            : null;
+    }
 
     private static string? KindFor(string type) => type switch
     {
